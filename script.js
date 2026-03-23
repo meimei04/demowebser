@@ -1,11 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ================= 1. HOTLINE =================
+
     const phoneDisplay = document.getElementById('phone-number');
     const phoneLink = document.getElementById('hotline-float');
 
+
     const phoneList = [
         { label: "0398273770", value: "0398273770" },
+
     ];
 
     let currentPhoneIndex = 0;
@@ -14,18 +16,20 @@ document.addEventListener('DOMContentLoaded', () => {
         setInterval(() => {
             currentPhoneIndex = (currentPhoneIndex + 1) % phoneList.length;
 
+            // Hiệu ứng fade cho số điện thoại
             phoneDisplay.classList.remove('number-fade');
-            void phoneDisplay.offsetWidth;
+            void phoneDisplay.offsetWidth; // Restart animation
             phoneDisplay.classList.add('number-fade');
 
+            // Cập nhật số sau một chút để khớp hiệu ứng fade
             setTimeout(() => {
                 phoneDisplay.innerText = phoneList[currentPhoneIndex].label;
                 phoneLink.setAttribute('href', 'tel:' + phoneList[currentPhoneIndex].value);
             }, 100);
-        }, 4000);
+        }, 4000); // Nhảy số sau mỗi 4 giây
     }
 
-    // ================= 2. SLIDER =================
+    // --- 2. XỬ LÝ SLIDER (TỰ CHẠY) ---
     const slides = document.querySelectorAll('.slide');
     const dots = document.querySelectorAll('.dot');
     let currentSlide = 0;
@@ -47,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function startAutoSlide() {
-            slideInterval = setInterval(nextSlide, 5000);
+            slideInterval = setInterval(nextSlide, 5000); // Chuyển slide sau 5 giây
         }
 
         function resetInterval() {
@@ -65,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         startAutoSlide();
     }
 
-    // ================= 3. SIDEBAR =================
+    // --- 3. ĐÓNG SIDEBAR KHI CLICK CHỌN MỤC ---
     const sidebarElement = document.getElementById('sidebarLeft');
     const sidebarLinks = document.querySelectorAll('.offcanvas-body a');
 
@@ -78,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ================= 4. SMOOTH SCROLL =================
+    // --- 4. CUỘN TRANG MƯỢT MÀ (SMOOTH SCROLL) ---
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
@@ -95,7 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ================= 5. ACTIVE MENU =================
+    // --- Tự động làm nổi bật mục menu theo trang hiện tại ---
+
     const currentPage = window.location.pathname.split("/").pop();
     const links = document.querySelectorAll(".nav-link");
 
@@ -104,48 +109,119 @@ document.addEventListener('DOMContentLoaded', () => {
             link.classList.add("active");
         }
     });
+});
 
-    // ================= 6. FORM =================
-    const contactForm = document.getElementById('contactForm');
+// Gộp 2 xử lý vào một hàm duy nhất
+const handleFormSubmit = (e) => {
+    e.preventDefault();
+    const form = e.target;
 
-    if (contactForm) {
-        contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
+    // 1. Lấy thông tin thời gian chung
+    const now = new Date();
+    const formattedTime = now.toLocaleTimeString('vi-VN') + " " + now.toLocaleDateString('vi-VN');
 
-            const now = new Date();
-            const formattedTime = now.toLocaleTimeString('vi-VN') + " - " + now.toLocaleDateString('vi-VN');
+    // 2. Cấu hình các URL (Giữ nguyên của bạn)
+    const googleSheetURL = 'https://script.google.com/macros/s/AKfycbwDjAIYdcdh_jtRpJ2EyWamSErYaZhql2L31UDHvUU-HdHGwltNFYFwqbfXMAfTsdk5hg/exec';
+    const formspreeURL = "https://formspree.io/f/xdawrnkk";
+    const botToken = "8603752192:AAE7c1E_urBShOVtOvGAVxKzhSFMG9b4W3M";
+    const chatId = "6685083277";
 
-            const formData = new FormData(this);
+    // 3. Phân loại dữ liệu dựa trên Form ID
+    let name, phone, email, message;
+    let requests = [];
 
-            const googleSheetURL = "https://script.google.com/macros/s/AKfycbwDjAIYdcdh_jtRpJ2EyWamSErYaZhql2L31UDHvUU-HdHGwltNFYFwqbfXMAfTsdk5hg/exec";
-            const formspreeURL = "https://formspree.io/f/xdawrnkk";
+    if (form.id === 'teleForm') {
+        // --- XỬ LÝ CHO TELEGRAM ---
+        name = form.querySelector('[name="Khách Hàng"]').value;
+        phone = form.querySelector('[name="Số Điện Thoại"]').value;
+        email = form.querySelector('[name="Email"]').value;
+        message = form.querySelector('[name="Nội Dung"]').value || "Không có nội dung";
 
-            const sheetParams = new URLSearchParams();
-            sheetParams.append('time', formattedTime);
-            sheetParams.append('name', formData.get('user_name'));
-            sheetParams.append('phone', formData.get('user_phone'));
-            sheetParams.append('email', formData.get('user_email'));
-            sheetParams.append('message', formData.get('user_message') || "Không có nội dung");
+        const teleText = `🔔 KHÁCH TELEGRAM MỚI!\n━━━━━━━━━━━━━━━\n⏰: ${formattedTime}\n👤: ${name}\n📞: ${phone}\n📧: ${email}\n💬: ${message}`;
+        const teleUrl = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(teleText)}`;
 
-            Promise.all([
-                fetch(formspreeURL, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } }),
-                fetch(googleSheetURL, { method: 'POST', body: sheetParams, headers: { "Content-Type": "application/x-www-form-urlencoded" } })
-            ]).then(responses => {
-                if (responses[0].ok) {
-                    Swal.fire({
-                        title: 'XIN CẢM ƠN',
-                        text: 'Thông tin đã được gửi!',
-                        icon: 'success'
-                    }).then(() => {
-                        this.reset();
-                        window.location.href = "index.html";
-                    });
-                }
-            }).catch(() => Swal.fire('Lỗi!', 'Không gửi được!', 'error'));
-        });
+        requests.push(fetch(teleUrl)); // Gửi Tele
+    } else {
+        // --- XỬ LÝ CHO EMAIL ---
+        const formData = new FormData(form);
+        name = formData.get('user_name');
+        phone = formData.get('user_phone');
+        email = formData.get('user_email');
+        message = formData.get('user_message') || "Không có nội dung";
+
+        requests.push(fetch(formspreeURL, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } })); // Gửi Formspree
     }
 
-    // ================= 7. GOOGLE TRANSLATE =================
+    // 4. Chuẩn bị dữ liệu gửi Google Sheets (Cả 2 đều gửi về Sheet)
+    const sheetParams = new URLSearchParams();
+    sheetParams.append('time', formattedTime);
+    sheetParams.append('name', name);
+    sheetParams.append('phone', phone);
+    sheetParams.append('email', email);
+    sheetParams.append('message', message);
+
+    requests.push(fetch(googleSheetURL, { method: 'POST', body: sheetParams, headers: { "Content-Type": "application/x-www-form-urlencoded" } }));
+
+    // 5. Thực thi gửi tất cả đồng thời
+    Promise.all(requests)
+        .then(() => {
+            Swal.fire({
+                title: 'XIN CẢM ƠN',
+                text: 'Thông tin của bạn đã được gửi thành công!',
+                icon: 'success',
+                confirmButtonColor: '#0084ff',
+                background: '#1a1a1a',
+                color: '#fff'
+            }).then(() => {
+                form.reset();
+                window.location.href = "index.html";
+            });
+        })
+        .catch(() => {
+            Swal.fire('Lỗi!', 'Không thể gửi dữ liệu, vui lòng thử lại.', 'error');
+        });
+};
+
+// Gán sự kiện cho cả 2 form (Email và Tele)
+document.addEventListener('DOMContentLoaded', () => {
+    const emailForm = document.getElementById('emailForm');
+    const teleForm = document.getElementById('teleForm');
+
+    if (emailForm) emailForm.addEventListener('submit', handleFormSubmit);
+    if (teleForm) teleForm.addEventListener('submit', handleFormSubmit);
+});
+
+function toggleContact(type) {
+    const emailSection = document.getElementById('emailSection');
+    const teleSection = document.getElementById('teleSection');
+    const btnEmail = document.getElementById('btnEmail');
+    const btnTele = document.getElementById('btnTele');
+
+    if (type === 'email') {
+        // Hiện Email - Ẩn Tele
+        emailSection.classList.remove('d-none');
+        teleSection.classList.add('d-none');
+
+        // Cập nhật trạng thái nút bấm
+        btnEmail.classList.add('active', 'btn-primary');
+        btnEmail.classList.remove('btn-outline-primary');
+
+        btnTele.classList.remove('active', 'btn-info');
+        btnTele.classList.add('btn-outline-info');
+    } else {
+        // Hiện Tele - Ẩn Email
+        teleSection.classList.remove('d-none');
+        emailSection.classList.add('d-none');
+
+        // Cập nhật trạng thái nút bấm
+        btnTele.classList.add('active', 'btn-info');
+        btnTele.classList.remove('btn-outline-info');
+
+        btnEmail.classList.remove('active', 'btn-primary');
+        btnEmail.classList.add('btn-outline-primary');
+    }
+}
+// ================= 7. GOOGLE TRANSLATE =================
     function googleTranslateElementInit() {
         new google.translate.TranslateElement({
             // pageLanguage: 'vi',
@@ -215,7 +291,3 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         document.body.style.top = '0px';
     })();
-
-
-
-});

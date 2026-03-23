@@ -215,7 +215,7 @@ html {
 
 
 /* marquee */
-.marquee {
+/* .marquee {
     overflow: hidden;
     white-space: nowrap;
 }
@@ -233,7 +233,7 @@ html {
     to {
         transform: translateX(-40%);
     }
-}
+} */
 /* end-marquee */
 .hero-content {
     max-width: 800px;
