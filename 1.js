@@ -269,7 +269,7 @@ const handleFormSubmit = (e) => {
 
         const teleText = `🔔 KHÁCH TELEGRAM MỚI!\n━━━━━━━━━━━━━━━\n⏰: ${formattedTime}\n👤: ${name}\n📞: ${phone}\n📧: ${email}\n💬: ${message}`;
         const teleUrl = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(teleText)}`;
-        
+
         requests.push(fetch(teleUrl)); // Gửi Tele
     } else {
         // --- XỬ LÝ CHO EMAIL ---
@@ -289,7 +289,7 @@ const handleFormSubmit = (e) => {
     sheetParams.append('phone', phone);
     sheetParams.append('email', email);
     sheetParams.append('message', message);
-    
+
     requests.push(fetch(googleSheetURL, { method: 'POST', body: sheetParams, headers: { "Content-Type": "application/x-www-form-urlencoded" } }));
 
     // 5. Thực thi gửi tất cả đồng thời
@@ -331,23 +331,93 @@ function toggleContact(type) {
         // Hiện Email - Ẩn Tele
         emailSection.classList.remove('d-none');
         teleSection.classList.add('d-none');
-        
+
         // Cập nhật trạng thái nút bấm
         btnEmail.classList.add('active', 'btn-primary');
         btnEmail.classList.remove('btn-outline-primary');
-        
+
         btnTele.classList.remove('active', 'btn-info');
         btnTele.classList.add('btn-outline-info');
     } else {
         // Hiện Tele - Ẩn Email
         teleSection.classList.remove('d-none');
         emailSection.classList.add('d-none');
-        
+
         // Cập nhật trạng thái nút bấm
         btnTele.classList.add('active', 'btn-info');
         btnTele.classList.remove('btn-outline-info');
-        
+
         btnEmail.classList.remove('active', 'btn-primary');
         btnEmail.classList.add('btn-outline-primary');
     }
 }
+// ================= 7. GOOGLE TRANSLATE =================
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            // pageLanguage: 'vi',
+            includedLanguages: 'vi,lo,my,km,th',
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+
+    function loadGoogleTranslate() {
+        let script = document.createElement("script");
+        script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        document.body.appendChild(script);
+    }
+
+    window.googleTranslateElementInit = googleTranslateElementInit;
+
+    // Hàm quan trọng nhất: Quét và xóa banner liên tục khi nó vừa xuất hiện
+    function hideGoogleBanner() {
+        const banner = document.querySelector(".goog-te-banner-frame");
+        if (banner) {
+            banner.style.display = "none";
+            banner.style.visibility = "hidden";
+        }
+        document.body.style.top = "0px";
+        document.body.style.position = "static";
+        document.documentElement.style.standard = "0px"; // Fix cho một số trình duyệt
+    }
+
+
+    function changeLang(lang) {
+        if (!lang) return;
+        localStorage.setItem("lang", lang);
+
+        let checkExist = setInterval(() => {
+            let select = document.querySelector(".goog-te-combo");
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event("change"));
+
+                // Gọi hàm ẩn banner ngay khi dịch
+                hideGoogleBanner();
+
+                // Chạy thêm một vòng lặp nhỏ để đảm bảo nó không hiện lại sau 1s
+                setTimeout(hideGoogleBanner, 500);
+                setTimeout(hideGoogleBanner, 1000);
+
+                clearInterval(checkExist);
+            }
+        }, 100);
+    }
+
+    window.changeLang = changeLang;
+    loadGoogleTranslate();
+
+    window.addEventListener('load', () => {
+        let savedLang = localStorage.getItem("lang");
+        if (savedLang && savedLang !== 'vi') {
+            changeLang(savedLang);
+        }
+        // Luôn kiểm tra để ẩn banner mỗi khi trang load
+        setInterval(hideGoogleBanner, 500);
+    });
+    (function () {
+        var googleTranslateElement = document.querySelector('.goog-te-banner-frame');
+        if (googleTranslateElement) {
+            googleTranslateElement.parentNode.removeChild(googleTranslateElement);
+        }
+        document.body.style.top = '0px';
+    })();

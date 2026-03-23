@@ -128,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
             sheetParams.append('message', formData.get('user_message') || "Không có nội dung");
 
             Promise.all([
-                fetch(formspreeURL, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' }}),
-                fetch(googleSheetURL, { method: 'POST', body: sheetParams, headers: { "Content-Type": "application/x-www-form-urlencoded" }})
+                fetch(formspreeURL, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } }),
+                fetch(googleSheetURL, { method: 'POST', body: sheetParams, headers: { "Content-Type": "application/x-www-form-urlencoded" } })
             ]).then(responses => {
                 if (responses[0].ok) {
                     Swal.fire({
@@ -147,75 +147,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ================= 7. GOOGLE TRANSLATE =================
     function googleTranslateElementInit() {
-    new google.translate.TranslateElement({
-        // pageLanguage: 'vi',
-        includedLanguages: 'vi,lo,my,km,th',
-        autoDisplay: false
-    }, 'google_translate_element');
-}
-
-function loadGoogleTranslate() {
-    let script = document.createElement("script");
-    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    document.body.appendChild(script);
-}
-
-window.googleTranslateElementInit = googleTranslateElementInit;
-
-// Hàm quan trọng nhất: Quét và xóa banner liên tục khi nó vừa xuất hiện
-function hideGoogleBanner() {
-    const banner = document.querySelector(".goog-te-banner-frame");
-    if (banner) {
-        banner.style.display = "none";
-        banner.style.visibility = "hidden";
+        new google.translate.TranslateElement({
+            // pageLanguage: 'vi',
+            includedLanguages: 'vi,lo,my,km,th',
+            autoDisplay: false
+        }, 'google_translate_element');
     }
-    document.body.style.top = "0px";
-    document.body.style.position = "static";
-    document.documentElement.style.standard = "0px"; // Fix cho một số trình duyệt
-}
 
+    function loadGoogleTranslate() {
+        let script = document.createElement("script");
+        script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        document.body.appendChild(script);
+    }
 
-function changeLang(lang) {
-    if (!lang) return;
-    localStorage.setItem("lang", lang);
+    window.googleTranslateElementInit = googleTranslateElementInit;
 
-    let checkExist = setInterval(() => {
-        let select = document.querySelector(".goog-te-combo");
-        if (select) {
-            select.value = lang;
-            select.dispatchEvent(new Event("change"));
-            
-            // Gọi hàm ẩn banner ngay khi dịch
-            hideGoogleBanner();
-            
-            // Chạy thêm một vòng lặp nhỏ để đảm bảo nó không hiện lại sau 1s
-            setTimeout(hideGoogleBanner, 500);
-            setTimeout(hideGoogleBanner, 1000);
-            
-            clearInterval(checkExist);
+    // Hàm quan trọng nhất: Quét và xóa banner liên tục khi nó vừa xuất hiện
+    function hideGoogleBanner() {
+        const banner = document.querySelector(".goog-te-banner-frame");
+        if (banner) {
+            banner.style.display = "none";
+            banner.style.visibility = "hidden";
         }
-    }, 100);
-}
-
-window.changeLang = changeLang;
-loadGoogleTranslate();
-
-window.addEventListener('load', () => {
-    let savedLang = localStorage.getItem("lang");
-    if (savedLang && savedLang !== 'vi') {
-        changeLang(savedLang);
+        document.body.style.top = "0px";
+        document.body.style.position = "static";
+        document.documentElement.style.standard = "0px"; // Fix cho một số trình duyệt
     }
-    // Luôn kiểm tra để ẩn banner mỗi khi trang load
-    setInterval(hideGoogleBanner, 500); 
-});
-(function() {
-    var googleTranslateElement = document.querySelector('.goog-te-banner-frame');
-    if (googleTranslateElement) {
-        googleTranslateElement.parentNode.removeChild(googleTranslateElement);
-    }
-    document.body.style.top = '0px';
-})();
 
-    
-   
+
+    function changeLang(lang) {
+        if (!lang) return;
+        localStorage.setItem("lang", lang);
+
+        let checkExist = setInterval(() => {
+            let select = document.querySelector(".goog-te-combo");
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event("change"));
+
+                // Gọi hàm ẩn banner ngay khi dịch
+                hideGoogleBanner();
+
+                // Chạy thêm một vòng lặp nhỏ để đảm bảo nó không hiện lại sau 1s
+                setTimeout(hideGoogleBanner, 500);
+                setTimeout(hideGoogleBanner, 1000);
+
+                clearInterval(checkExist);
+            }
+        }, 100);
+    }
+
+    window.changeLang = changeLang;
+    loadGoogleTranslate();
+
+    window.addEventListener('load', () => {
+        let savedLang = localStorage.getItem("lang");
+        if (savedLang && savedLang !== 'vi') {
+            changeLang(savedLang);
+        }
+        // Luôn kiểm tra để ẩn banner mỗi khi trang load
+        setInterval(hideGoogleBanner, 500);
+    });
+    (function () {
+        var googleTranslateElement = document.querySelector('.goog-te-banner-frame');
+        if (googleTranslateElement) {
+            googleTranslateElement.parentNode.removeChild(googleTranslateElement);
+        }
+        document.body.style.top = '0px';
+    })();
+
+
+
 });
