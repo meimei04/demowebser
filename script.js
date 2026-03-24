@@ -291,3 +291,23 @@ function toggleContact(type) {
         }
         document.body.style.top = '0px';
     })();
+    window.addEventListener('load', () => {
+    // 1. Kiểm tra ngôn ngữ từ URL trước (Ví dụ: ?lang=lo)
+    const urlParams = new URLSearchParams(window.location.search);
+    const langParam = urlParams.get('lang');
+    
+    // 2. Lấy ngôn ngữ đã lưu từ localStorage
+    let savedLang = localStorage.getItem("lang");
+
+    if (langParam) {
+        // Nếu trên link có ?lang= thì ưu tiên dùng nó và cập nhật lại bộ nhớ
+        changeLang(langParam);
+        localStorage.setItem("lang", langParam);
+    } else if (savedLang && savedLang !== 'vi') {
+        // Nếu không có trên link thì mới dùng ngôn ngữ đã lưu cũ
+        changeLang(savedLang);
+    }
+
+    // Luôn kiểm tra để ẩn banner mỗi khi trang load
+    setInterval(hideGoogleBanner, 500);
+});
